@@ -1,9 +1,10 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useTheme } from '../../hooks/useTheme';
-import { colors } from '../../constants/theme';
+import { colors, spacing } from '../../constants/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MorphingIcon } from '../../components/ui/MorphingIcon';
 
 export default function TabLayout() {
   const { isDark } = useTheme();
@@ -13,27 +14,48 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: isDark ? colors.text.tertiary.dark : colors.text.tertiary.light,
+        tabBarActiveTintColor: colors.neonCyan,
+        tabBarInactiveTintColor: isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)',
         tabBarStyle: {
-          backgroundColor: isDark ? colors.card.dark : colors.card.light,
-          borderTopColor: isDark ? colors.border.dark : colors.border.light,
+          position: 'absolute',
+          backgroundColor: 'transparent',
+          borderTopWidth: 0,
+          elevation: 0,
           height: Platform.select({
-            ios: insets.bottom + 60,
-            android: insets.bottom + 60,
+            ios: insets.bottom + 70,
+            android: 70,
             default: 70,
           }),
-          paddingTop: 8,
-          paddingBottom: Platform.select({
-            ios: insets.bottom + 8,
-            android: insets.bottom + 8,
-            default: 8,
-          }),
-          paddingHorizontal: 16,
         },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={30}
+            tint={isDark ? 'dark' : 'light'}
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: isDark 
+                  ? 'rgba(26, 26, 36, 0.8)' 
+                  : 'rgba(255, 255, 255, 0.8)',
+                borderTopWidth: 1,
+                borderTopColor: isDark 
+                  ? 'rgba(255, 255, 255, 0.1)' 
+                  : 'rgba(0, 0, 0, 0.1)',
+              }
+            ]}
+          />
+        ),
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: '600',
+          marginBottom: Platform.select({
+            ios: 0,
+            android: spacing.sm,
+            default: spacing.sm,
+          }),
+        },
+        tabBarIconStyle: {
+          marginTop: spacing.xs,
         },
       }}
     >
@@ -41,8 +63,8 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="home" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -50,8 +72,8 @@ export default function TabLayout() {
         name="services"
         options={{
           title: 'Services',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="briefcase" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="briefcase" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -59,8 +81,8 @@ export default function TabLayout() {
         name="training"
         options={{
           title: 'Training',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="school" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="school" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -68,8 +90,8 @@ export default function TabLayout() {
         name="blog"
         options={{
           title: 'Blog',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="newspaper" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="newspaper" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -77,8 +99,8 @@ export default function TabLayout() {
         name="career"
         options={{
           title: 'Career',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="people" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -86,8 +108,8 @@ export default function TabLayout() {
         name="about"
         options={{
           title: 'About',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="information-circle" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="information-circle" size={24} color={color} isActive={focused} />
           ),
         }}
       />
@@ -95,8 +117,8 @@ export default function TabLayout() {
         name="contact"
         options={{
           title: 'Contact',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="mail" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <MorphingIcon name="mail" size={24} color={color} isActive={focused} />
           ),
         }}
       />

@@ -1,157 +1,184 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View, Text, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../hooks/useTheme';
-import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
-import { MetricCard } from '../../components/ui/MetricCard';
-import { ServiceCard } from '../../components/ui/ServiceCard';
-import { AdvantageCard } from '../../components/ui/AdvantageCard';
-import { FloatingClouds } from '../../components/ui/FloatingClouds';
-import { ServerPulse } from '../../components/ui/ServerPulse';
-import { companyInfo, metrics, services, advantages } from '../../constants/data';
+import { colors, spacing, typography } from '../../constants/theme';
+import { AnimatedGradientBackground } from '../../components/ui/AnimatedGradientBackground';
+import { FloatingDevOpsIcons } from '../../components/ui/FloatingDevOpsIcons';
+import { PulsingLogo } from '../../components/ui/PulsingLogo';
+import { PhysicsButton } from '../../components/ui/PhysicsButton';
+import { PremiumMetricCard } from '../../components/ui/PremiumMetricCard';
+import { PremiumServiceCard } from '../../components/ui/PremiumServiceCard';
+import { GlassmorphicCard } from '../../components/ui/GlassmorphicCard';
+import { companyInfo, metrics, services } from '../../constants/data';
+import { useEffect } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
+  // Hero animation values
+  const heroOpacity = useSharedValue(0);
+  const heroScale = useSharedValue(0.9);
+  const titleSlideY = useSharedValue(30);
+  const subtitleSlideY = useSharedValue(30);
+
+  useEffect(() => {
+    // Staggered entrance animation
+    heroOpacity.value = withTiming(1, { duration: 800 });
+    heroScale.value = withSpring(1, { damping: 15, stiffness: 100 });
+    
+    titleSlideY.value = withDelay(200, withSpring(0, { damping: 20, stiffness: 120 }));
+    subtitleSlideY.value = withDelay(400, withSpring(0, { damping: 20, stiffness: 120 }));
+  }, []);
+
+  const heroAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: heroOpacity.value,
+    transform: [{ scale: heroScale.value }],
+  }));
+
+  const titleAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: titleSlideY.value }],
+    opacity: titleSlideY.value === 0 ? 1 : 0,
+  }));
+
+  const subtitleAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: subtitleSlideY.value }],
+    opacity: subtitleSlideY.value === 0 ? 1 : 0,
+  }));
+
   return (
-    <View style={[
-      styles.container,
-      { backgroundColor: isDark ? colors.background.dark : colors.background.light },
-    ]}>
-      <FloatingClouds />
+    <View style={styles.container}>
+      {/* Animated Gradient Background */}
+      <AnimatedGradientBackground />
       
+      {/* Floating DevOps Icons */}
+      <FloatingDevOpsIcons />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        contentContainerStyle={{ paddingBottom: spacing['3xl'] }}
       >
-        {/* Hero Section */}
-        <LinearGradient
-          colors={isDark ? colors.gradient.dark : colors.gradient.primary}
-          style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}
-        >
-          <View style={styles.heroHeader}>
-            <View>
-              <Text style={styles.heroTitle}>{companyInfo.name}</Text>
-              <Text style={styles.heroTagline}>{companyInfo.tagline}</Text>
-            </View>
-            <View style={styles.logoContainer}>
-              <ServerPulse size={56} />
-            </View>
-          </View>
-          
-          <Text style={styles.heroDescription}>{companyInfo.description}</Text>
-          
-          <TouchableOpacity
-            style={styles.ctaButton}
-            onPress={() => router.push('/(tabs)/contact')}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.ctaButtonText}>Book Free Consultation</Text>
-            <Ionicons name="arrow-forward" size={20} color={colors.primary} />
-          </TouchableOpacity>
-        </LinearGradient>
+        {/* Premium Hero Section */}
+        <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
+          <Animated.View style={[styles.heroContent, heroAnimatedStyle]}>
+            {/* Pulsing Logo */}
+            <PulsingLogo size={100} />
 
-        {/* Metrics Section */}
+            {/* Company Name with stagger animation */}
+            <Animated.View style={titleAnimatedStyle}>
+              <Text style={styles.companyName}>{companyInfo.name}</Text>
+            </Animated.View>
+
+            <Animated.View style={subtitleAnimatedStyle}>
+              <Text style={styles.heroTagline}>{companyInfo.tagline}</Text>
+              <Text style={styles.heroDescription}>{companyInfo.description}</Text>
+            </Animated.View>
+
+            {/* Premium CTA Button */}
+            <PhysicsButton
+              variant="neon"
+              onPress={() => router.push('/(tabs)/contact')}
+              style={styles.ctaButton}
+            >
+              <Text style={styles.ctaButtonText}>Book Free Consultation</Text>
+            </PhysicsButton>
+          </Animated.View>
+        </View>
+
+        {/* Premium Metrics Section */}
         <View style={styles.section}>
           <View style={styles.metricsGrid}>
             {metrics.map((metric, index) => (
-              <View key={index} style={styles.metricItem}>
-                <MetricCard value={metric.value} label={metric.label} />
-              </View>
+              <PremiumMetricCard
+                key={index}
+                value={metric.value}
+                label={metric.label}
+                icon={
+                  index === 0 ? 'checkmark-done' :
+                  index === 1 ? 'trending-up' :
+                  index === 2 ? 'people' : 'headset'
+                }
+                delay={600 + index * 100}
+              />
             ))}
           </View>
         </View>
 
-        {/* Services Preview */}
+        {/* Premium Services Section */}
         <View style={styles.section}>
-          <Text style={[
-            styles.sectionTitle,
-            { color: isDark ? colors.text.primary.dark : colors.text.primary.light },
-          ]}>
-            Our Services
-          </Text>
-          
-          {services.slice(0, 3).map((service) => (
-            <ServiceCard
+          <GlassmorphicCard intensity={15} style={styles.sectionHeader}>
+            <Text style={[
+              styles.sectionTitle,
+              { color: isDark ? colors.text.primary.dark : colors.text.primary.light },
+            ]}>
+              Premium Services
+            </Text>
+            <Text style={[
+              styles.sectionSubtitle,
+              { color: isDark ? colors.text.secondary.dark : colors.text.secondary.light },
+            ]}>
+              Elite DevOps & Cloud Solutions
+            </Text>
+          </GlassmorphicCard>
+
+          {services.slice(0, 4).map((service, index) => (
+            <PremiumServiceCard
               key={service.id}
-              icon={service.icon as keyof typeof Ionicons.glyphMap}
+              icon={service.icon as any}
               title={service.title}
               description={service.description}
+              delay={800 + index * 100}
               onPress={() => router.push({
                 pathname: '/service-detail',
                 params: { id: service.id },
               })}
             />
           ))}
-          
-          <TouchableOpacity
-            style={styles.viewAllButton}
+
+          <PhysicsButton
+            variant="secondary"
             onPress={() => router.push('/(tabs)/services')}
-            activeOpacity={0.7}
+            style={styles.viewAllButton}
           >
-            <Text style={styles.viewAllText}>View All Services</Text>
-            <Ionicons name="arrow-forward" size={18} color={colors.primary} />
-          </TouchableOpacity>
+            <Text style={styles.viewAllText}>Explore All Services</Text>
+          </PhysicsButton>
         </View>
 
-        {/* Advantages Section */}
-        <View style={[
-          styles.section,
-          { backgroundColor: isDark ? colors.surface.dark : colors.surface.light },
-        ]}>
-          <Text style={[
-            styles.sectionTitle,
-            { color: isDark ? colors.text.primary.dark : colors.text.primary.light },
-          ]}>
-            Why Choose Kloudsync
-          </Text>
-          
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.advantagesScroll}
-          >
-            {advantages.map((advantage, index) => (
-              <AdvantageCard
-                key={index}
-                icon={advantage.icon as keyof typeof Ionicons.glyphMap}
-                title={advantage.title}
-                description={advantage.description}
-              />
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* CTA Section */}
+        {/* Premium CTA Section */}
         <View style={styles.section}>
-          <View style={[
-            styles.ctaCard,
-            { backgroundColor: isDark ? colors.card.dark : colors.card.light },
-          ]}>
-            <Text style={[
-              styles.ctaCardTitle,
-              { color: isDark ? colors.text.primary.dark : colors.text.primary.light },
-            ]}>
-              Ready to Transform Your Infrastructure?
-            </Text>
-            <Text style={[
-              styles.ctaCardDescription,
-              { color: isDark ? colors.text.secondary.dark : colors.text.secondary.light },
-            ]}>
-              Book a free 30-minute consultation with our experts
-            </Text>
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => router.push('/(tabs)/contact')}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.primaryButtonText}>Get Started</Text>
-            </TouchableOpacity>
-          </View>
+          <GlassmorphicCard intensity={25}>
+            <View style={styles.ctaCard}>
+              <Text style={[
+                styles.ctaCardTitle,
+                { color: isDark ? colors.text.primary.dark : colors.text.primary.light },
+              ]}>
+                Ready to Transform Your Infrastructure?
+              </Text>
+              <Text style={[
+                styles.ctaCardDescription,
+                { color: isDark ? colors.text.secondary.dark : colors.text.secondary.light },
+              ]}>
+                Join 50+ enterprises who trust us with their cloud journey
+              </Text>
+              <PhysicsButton
+                variant="primary"
+                onPress={() => router.push('/(tabs)/contact')}
+                style={styles.finalCtaButton}
+              >
+                <Text style={styles.ctaButtonText}>Start Your Journey</Text>
+              </PhysicsButton>
+            </View>
+          </GlassmorphicCard>
         </View>
       </ScrollView>
     </View>
@@ -161,113 +188,95 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background.dark,
   },
   hero: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing['2xl'],
   },
-  heroHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.lg,
-  },
-  logoContainer: {
-    width: 56,
-    height: 56,
-    justifyContent: 'center',
+  heroContent: {
     alignItems: 'center',
   },
-  heroTitle: {
-    fontSize: typography.fontSize['4xl'],
-    fontWeight: typography.fontWeight.bold,
+  companyName: {
+    fontSize: typography.fontSize['6xl'],
+    fontWeight: typography.fontWeight.extrabold,
     color: '#FFFFFF',
-    marginBottom: spacing.xs,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+    textShadowColor: 'rgba(0, 242, 254, 0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
   },
   heroTagline: {
-    fontSize: typography.fontSize.lg,
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontWeight: typography.fontWeight.medium,
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.neonCyan,
+    textAlign: 'center',
+    marginBottom: spacing.md,
   },
   heroDescription: {
-    fontSize: typography.fontSize.xl,
-    color: '#FFFFFF',
-    lineHeight: typography.fontSize.xl * 1.5,
+    fontSize: typography.fontSize.lg,
+    color: 'rgba(255, 255, 255, 0.9)',
+    textAlign: 'center',
+    lineHeight: typography.fontSize.lg * 1.6,
     marginBottom: spacing.xl,
+    paddingHorizontal: spacing.md,
   },
   ctaButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: borderRadius.md,
-    gap: spacing.sm,
+    width: '100%',
   },
   ctaButtonText: {
     fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.primary,
+    fontWeight: typography.fontWeight.bold,
+    color: '#FFFFFF',
   },
   section: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xl,
   },
-  sectionTitle: {
-    fontSize: typography.fontSize['3xl'],
-    fontWeight: typography.fontWeight.bold,
+  sectionHeader: {
     marginBottom: spacing.lg,
+  },
+  sectionTitle: {
+    fontSize: typography.fontSize['4xl'],
+    fontWeight: typography.fontWeight.extrabold,
+    marginBottom: spacing.xs,
+    textAlign: 'center',
+  },
+  sectionSubtitle: {
+    fontSize: typography.fontSize.base,
+    textAlign: 'center',
   },
   metricsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
   },
-  metricItem: {
-    width: '48%',
-  },
   viewAllButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.md,
-    gap: spacing.sm,
+    marginTop: spacing.md,
   },
   viewAllText: {
     fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.primary,
-  },
-  advantagesScroll: {
-    paddingRight: spacing.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: '#FFFFFF',
   },
   ctaCard: {
-    borderRadius: borderRadius.lg,
-    padding: spacing.xl,
     alignItems: 'center',
-    ...shadows.lg,
+    paddingVertical: spacing.lg,
   },
   ctaCardTitle: {
-    fontSize: typography.fontSize['2xl'],
-    fontWeight: typography.fontWeight.bold,
+    fontSize: typography.fontSize['3xl'],
+    fontWeight: typography.fontWeight.extrabold,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
   ctaCardDescription: {
     fontSize: typography.fontSize.base,
     textAlign: 'center',
-    marginBottom: spacing.lg,
+    marginBottom: spacing.xl,
+    lineHeight: typography.fontSize.base * 1.5,
   },
-  primaryButton: {
-    backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: borderRadius.md,
-  },
-  primaryButtonText: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold,
-    color: '#FFFFFF',
+  finalCtaButton: {
+    width: '100%',
   },
 });
